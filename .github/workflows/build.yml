@@ -1,0 +1,27 @@
+name: APK yasash
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Loyiha
+        run: |
+          npm init -y
+          npm install @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/android@8.0.0 chess.js@0.10.3
+          mkdir www
+          cp index.html www/
+          cp node_modules/chess.js/chess.js www/
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js#chess.js#' www/index.html
+          echo '{"appId":"uz.shaxmat.oyin","appName":"Shaxmat","webDir":"www"}' > capacitor.config.json
+          npx cap add android
+      - name: Yigish
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shaxmat-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
